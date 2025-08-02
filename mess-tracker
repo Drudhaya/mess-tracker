@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mess Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 30px;
+      background: #f8f9fa;
+    }
+    h1 {
+      text-align: center;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      max-width: 700px;
+      margin: auto;
+    }
+    th, td {
+      border: 1px solid #aaa;
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background: #007bff;
+      color: white;
+    }
+    .total-box {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    button {
+      margin: 10px;
+      padding: 10px 20px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .save-reset {
+      text-align: center;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Mess Tracker</h1>
+  <table id="mealTable">
+    <thead>
+      <tr>
+        <th>Day</th>
+        <th>Breakfast</th>
+        <th>Lunch</th>
+        <th>Dinner</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- JS will add rows -->
+    </tbody>
+  </table>
+
+  <div class="total-box" id="totalCost">Total Cost: ₹0</div>
+
+  <div class="save-reset">
+    <button onclick="saveData()">💾 Save</button>
+    <button onclick="resetData()">♻️ Reset</button>
+  </div>
+
+  <script>
+    const costPerMeal = 40;
+    const totalDays = 31;
+
+    function createTable() {
+      const tbody = document.querySelector('#mealTable tbody');
+      tbody.innerHTML = '';
+      for (let day = 1; day <= totalDays; day++) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>Day ${day}</td>
+          <td><input type="checkbox" data-day="${day}" data-meal="breakfast"></td>
+          <td><input type="checkbox" data-day="${day}" data-meal="lunch"></td>
+          <td><input type="checkbox" data-day="${day}" data-meal="dinner"></td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function updateTotal() {
+      const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+      let total = 0;
+      checkboxes.forEach(cb => {
+        if (cb.checked) total += costPerMeal;
+      });
+      document.getElementById('totalCost').innerText = `Total Cost: ₹${total}`;
+    }
+
+    function saveData() {
+      const data = {};
+      document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        const key = `${cb.dataset.day}-${cb.dataset.meal}`;
+        data[key] = cb.checked;
+      });
+      localStorage.setItem('messData', JSON.stringify(data));
+      alert('Data saved ✅');
+    }
+
+    function loadData() {
+      const data = JSON.parse(localStorage.getItem('messData') || '{}');
+      document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        const key = `${cb.dataset.day}-${cb.dataset.meal}`;
+        cb.checked = data[key] || false;
+      });
+    }
+
+    function resetData() {
+      if (confirm('Are you sure you want to reset all entries?')) {
+        localStorage.removeItem('messData');
+        createTable();
+        loadData();
+        updateTotal();
+      }
+    }
+
+    // Event listeners
+    document.addEventListener('change', updateTotal);
+    window.onload = () => {
+      createTable();
+      loadData();
+      updateTotal();
+    };
+  </script>
+</body>
+</html>
